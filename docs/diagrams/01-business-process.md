@@ -13,7 +13,7 @@ flowchart LR
   CI --> VAL{"frontmatter ครบและ date จริง? (lib/mdx.ts)"}
   VAL -->|no| FAIL["build/CI ล้ม"]
   VAL -->|yes| PASS["CI ผ่าน (ผลตรวจเท่านั้น)"]
-  PR -->|"Vercel Git link deploy บน push main (ตรวจ 2026-11-28; ไม่รอ CI)"| DEPLOY["Vercel production: build หน้า static; production = main HEAD 8cb981c, deploy ล่าสุดผ่าน Vercel CLI"]
+  PR -->|"Vercel Git link deploy บน push main (ตรวจ 2026-11-28; ไม่รอ CI)"| DEPLOY["Vercel production: build หน้า static; production = main HEAD 8cb981c, deploy ล่าสุดผ่าน Vercel Git"]
   DEPLOY --> SMOKE["deploy-smoke: รันเมื่อได้ deployment_status success ของ Production หรือสั่งเอง; GET home, /about/, /api/health เทียบ commit (commit เป็น null ถ้าไม่มี VERCEL_GIT_COMMIT_SHA, เช่น deploy ผ่าน CLI)"]
   READER["ผู้อ่าน"] --> SITE["หน้า static + Reader shell"]
   DEPLOY --> SITE
@@ -30,7 +30,7 @@ Sources: `lib/mdx.ts`, `lib/tag-routes.ts`, `next.config.ts`, `app/api/mcp/route
 หมายเหตุจากโค้ด/เอกสาร:
 
 - `/api/mcp` เป็น stub: `tools/list` คืนเครื่องมือสามตัว แต่ `tools/call` คืนผลว่าง ไม่อ่านโพสต์จริง
-- README/PRODUCT (2026-10-23) ระบุว่า push เข้า main ไม่ deploy (Vercel ผูกชื่อรีโปเก่า) แต่ตรวจ Vercel API 2026-11-28 แล้ว Git link ชี้ repo นี้ production branch `main` จึง push เข้า main deploy ได้ตามที่ workflow deploy-smoke สมมติ; production = main HEAD 8cb981c (deploy ล่าสุดผ่าน Vercel CLI)
+- README/PRODUCT (2026-10-23) ระบุว่า push เข้า main ไม่ deploy (Vercel ผูกชื่อรีโปเก่า) แต่ตรวจ Vercel API 2026-11-28 แล้ว Git link ชี้ repo นี้ production branch `main` จึง push เข้า main deploy ได้ตามที่ workflow deploy-smoke สมมติ; production = main HEAD 8cb981c (deploy ล่าสุดผ่าน Vercel Git)
 - ไม่มีการส่ง analytics event; ที่ commit นี้ app/layout.tsx ไม่ได้ mount Vercel Analytics/Speed Insights และ package.json ไม่มีแพ็กเกจทั้งสอง (production = main HEAD 8cb981c ตรวจ 2026-11-28)
 
 ## To-Be (docs/measurement/KPI-PLAN.md, status approved)
