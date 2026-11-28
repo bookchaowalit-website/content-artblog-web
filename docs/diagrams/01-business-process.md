@@ -13,8 +13,7 @@ flowchart LR
   CI --> VAL{"frontmatter ครบและ date จริง? (lib/mdx.ts)"}
   VAL -->|no| FAIL["build/CI ล้ม"]
   VAL -->|yes| PASS["CI ผ่าน (ผลตรวจเท่านั้น)"]
-  OWNER["owner รัน Vercel CLI (README)"] --> DEPLOY["Vercel production: build หน้า static"]
-  PR -.->|"Git deploy บน push [ต้องยืนยัน]"| DEPLOY
+  PR -->|"Vercel Git link deploy บน push main (ตรวจ 2026-11-28; ไม่รอ CI)"| DEPLOY["Vercel production: build หน้า static; production = main HEAD 8cb981c, deploy ล่าสุดผ่าน Vercel CLI"]
   DEPLOY --> SMOKE["deploy-smoke: รันเมื่อได้ deployment_status success ของ Production หรือสั่งเอง; GET home, /about/, /api/health เทียบ commit (commit เป็น null ถ้าไม่มี VERCEL_GIT_COMMIT_SHA, เช่น deploy ผ่าน CLI)"]
   READER["ผู้อ่าน"] --> SITE["หน้า static + Reader shell"]
   DEPLOY --> SITE
@@ -31,8 +30,8 @@ Sources: `lib/mdx.ts`, `lib/tag-routes.ts`, `next.config.ts`, `app/api/mcp/route
 หมายเหตุจากโค้ด/เอกสาร:
 
 - `/api/mcp` เป็น stub: `tools/list` คืนเครื่องมือสามตัว แต่ `tools/call` คืนผลว่าง ไม่อ่านโพสต์จริง
-- README/PRODUCT (2026-10-23) ระบุว่า push เข้า main ไม่ deploy (Vercel ผูกชื่อรีโปเก่า) แต่ workflow deploy-smoke สมมติว่า Vercel deploy main ผ่าน Git: สถานะจริงตอนนี้ [ต้องยืนยัน]
-- ไม่มีการส่ง analytics event; ที่ commit นี้ app/layout.tsx ไม่ได้ mount Vercel Analytics/Speed Insights และ package.json ไม่มีแพ็กเกจทั้งสอง (production ตอนนี้รัน build ไหน [ต้องยืนยัน])
+- README/PRODUCT (2026-10-23) ระบุว่า push เข้า main ไม่ deploy (Vercel ผูกชื่อรีโปเก่า) แต่ตรวจ Vercel API 2026-11-28 แล้ว Git link ชี้ repo นี้ production branch `main` จึง push เข้า main deploy ได้ตามที่ workflow deploy-smoke สมมติ; production = main HEAD 8cb981c (deploy ล่าสุดผ่าน Vercel CLI)
+- ไม่มีการส่ง analytics event; ที่ commit นี้ app/layout.tsx ไม่ได้ mount Vercel Analytics/Speed Insights และ package.json ไม่มีแพ็กเกจทั้งสอง (production = main HEAD 8cb981c ตรวจ 2026-11-28)
 
 ## To-Be (docs/measurement/KPI-PLAN.md, status approved)
 
@@ -54,9 +53,8 @@ Sources: `docs/measurement/KPI-PLAN.md`
 |---|---|---|---|---|
 | G1 | ไม่มี analytics event → ส่ง post_viewed / post_read_complete ฯลฯ ไป PostHog ตามแผน KPI | blocked | owner | `docs/measurement/KPI-PLAN.md` (ยังไม่มี PostHog account/project key, consent ยังไม่ตัดสิน) |
 | G2 | `/api/mcp` เป็น stub คืนผลว่าง → ไม่มี To-Be เขียนไว้ว่าจะทำจริงหรือเอาออก | decide | owner | `app/api/mcp/route.ts`; `PRODUCT.md` §What does not work |
-| G3 | สถานะ deploy ไม่ตรงกันระหว่างเอกสาร (CLI เท่านั้น) กับ workflow (Git deploy) → owner ยืนยันและผูก Vercel Git | decide | owner | `README.md` §Deployment; `.github/workflows/deploy-smoke.yml`; `PRODUCT.md` (D9) |
+| G3 | สถานะ deploy ไม่ตรงกันระหว่างเอกสาร (CLI เท่านั้น) กับ workflow (Git deploy) → owner ยืนยันและผูก Vercel Git | done | owner | `README.md` §Deployment; `.github/workflows/deploy-smoke.yml`; `PRODUCT.md` (D9); Vercel API 2026-11-28: project `bookchaowalit-artblog-frontend` Git link → `bookchaowalit-website/content-artblog-web`, production branch `main` |
 
 ## Open questions
 
-- Vercel project ผูก Git แล้วหรือยัง และ production ตอนนี้รัน commit ไหน (เปิด `/api/health` เพื่อดู)
 - cover image ชี้ไฟล์ที่ไม่มี (`PRODUCT.md`): ไม่มี To-Be ที่เขียนไว้ว่าจะแก้
