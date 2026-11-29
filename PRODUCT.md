@@ -88,7 +88,7 @@ What does not work or is not true yet:
 - No product analytics: Vercel Web Analytics and Speed Insights components are mounted, but no custom events exist and
   no KPI baseline has been captured (see `docs/measurement/KPI-PLAN.md`).
 
-Live and deploy state: https://artblog.bookchaowalit.com (Vercel project `bookchaowalit-artblog-frontend`). The Next.js
-security patch build was deployed by CLI on 2026-10-23 (D9a). The Vercel project is still linked to the old repository
-name, so pushes to `main` do not deploy; later changes (tests, Sentry, the 375px subject-index fix) reach the live site
-only after the owner reconnects Vercel Git (D9) or approves another CLI deploy.
+Live and deploy state: https://artblog.bookchaowalit.com. The Vercel project `bookchaowalit-artblog-frontend` is
+Git-linked to this repository with production branch `main`, so a push to `main` starts a production deploy (production updates once the build succeeds) (verified 2026-11-28 via the
+Vercel API). Production was at `main` HEAD 8cb981c on that date (that deploy was a Vercel CLI redeploy of `main`; later pushes deploy through the Git link). CI and the Vercel
+deploy run separately.

@@ -52,7 +52,7 @@ summary: "Post summary"
 
 ## Deployment
 
-Live at https://artblog.bookchaowalit.com (Vercel project `bookchaowalit-artblog-frontend`, deployed by the Vercel CLI; there is no `vercel.json`). `swa-cli.config.json` and `next_function.js` are Azure Static Web Apps config that the Vercel deployment does not use. Pushes to `main` run CI only and do not deploy.
+Live at https://artblog.bookchaowalit.com (Vercel project `bookchaowalit-artblog-frontend`, Git-linked to this repository, production branch `main`, a push to `main` starts a production deploy, verified 2026-11-28 via the Vercel API; there is no `vercel.json`). `swa-cli.config.json` and `next_function.js` are Azure Static Web Apps config that the Vercel deployment does not use. CI and the Vercel deploy run separately.
 
 ## Checks
 
