@@ -5,9 +5,29 @@ tokens in `app/reader-shell.css` (light and dark, WCAG 2.2 AA), 44px targets, on
 forced-colors fallback. The earlier field-notebook look (Playfair Display + Space Mono with no Thai
 glyphs, 10–11px uppercase labels, 16px nav targets, a full-screen hero artwork on phones) is retired.
 
+## Identity (2026-12-11): an artist's studio
+
+**In one line:** an off-black gallery wall with large serif headings, a paint swatch of its own on every post and
+field, and a brush stroke under the main headings.
+
+- **Fonts** (all via `next/font`): DM Serif Display for Latin headings and Noto Serif Thai (600) for Thai headings
+  (`--art-serif`; `font-synthesis: none`, so the one-weight display face is never faked bold); Noto Sans Thai sets body
+  text in both scripts (`--rs-font`). Geist is gone.
+- **Palette** (one gallery-wall palette in every colour scheme, `color-scheme: dark`; `app/globals.css` re-points the
+  shell's `--rs-*` tokens, the shell file stays a byte-for-byte copy). Ratios on wall `#141312` / card `#1e1c1a`:
+  text `#f3efe8` 16.2 / 14.8; muted `#b4ada2` 8.3 / 7.6; links and button cadmium orange `#ff9466` 8.6 / 7.8, with
+  `#141312` text on the button 8.6; tags `#ddd6cb` on `#2b2825` 10.2; focus ring yellow ochre `#ffd166` 12.9 / 11.8;
+  control edges `#8a8378` 5.0 / 4.5. A soft spotlight at the top of the page lifts the wall to at most `#242220`
+  (text 13.8, muted 7.1, links 7.3).
+- **Paint swatches:** eight paints (cadmium red, viridian, yellow ochre, ultramarine, burnt sienna, cobalt violet,
+  cerulean, rose madder) given to list items in turn: a dab on top of each card and a painted stroke down the left of
+  each row. A field with no articles shows only the outline of its swatch. Decorative; each is 3.9:1 or more on cards.
+- **Signature:** a dry-brush stroke (an SVG mask, so it takes any colour) under the page title (orange) and under
+  section headings (ochre). The newest post on the home page hangs as a framed canvas. Cards are flat canvases: no
+  hairline border, no soft shadow. Forced colours hide the decorations and keep plain borders.
+
 - **Language:** the content is Thai, so the site is Thai-first: `<html lang="th">`, Thai headings and
-  labels, and the shell's Thai line height. Geist sets Latin text and IBM Plex Sans Thai (both via
-  `next/font`) sets Thai; `app/globals.css` puts the Thai face right after Geist in `--rs-font`.
+  labels, and the shell's Thai line height.
 - `/` — eyebrow, h1 and lede; on desktop the newest post sits beside them as a card (title, date, summary).
   Then the next three posts, and the eight fields as cards with their article count (a post belongs to a field
   when its tag is the field's name). Empty states for both, and no fixed counts.

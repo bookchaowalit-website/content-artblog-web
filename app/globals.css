@@ -1,19 +1,98 @@
 @import "tailwindcss";
 @import "./reader-shell.css";
 
-/* Thai-first site: the loaded Thai face follows Geist (which has no Thai glyphs) in the shell's font stack. */
-:root { --rs-font: var(--font-thai), var(--font-geist-sans, -apple-system), -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", Thonburi, sans-serif; }
+/*
+ * Artist's studio (2026-12-11, see DESIGN.md): an off-black gallery wall in every colour scheme, large serif
+ * headings, a paint swatch of its own on each post and field, and a brush-stroke underline under the main
+ * headings. The Reader shell file stays a byte-for-byte copy; this file only re-points its --rs-* tokens and adds
+ * site-local rules. Contrast on --rs-bg / --rs-surface (WCAG formula): --rs-fg 16.2 / 14.8, --rs-muted 8.3 / 7.6,
+ * --rs-accent 8.6 / 7.8, --rs-on-button on --rs-button 8.6, --rs-tag-fg on --rs-tag-bg 10.2, focus ring 12.9 / 11.8,
+ * control edges (--rs-field-line) 5.0 / 4.5. Under the top spotlight the page is at most #242220: fg 13.8,
+ * muted 7.1, accent 7.3.
+ */
+:root {
+  --rs-bg: #141312;
+  --rs-surface: #1e1c1a;
+  --rs-fg: #f3efe8;
+  --rs-muted: #b4ada2;
+  --rs-line: #3a3631;
+  --rs-field-line: #8a8378;
+  --rs-hover: rgb(255 255 255 / 6%);
+  --rs-accent: #ff9466;
+  --rs-button: #ff9466;
+  --rs-button-hover: #ffb08c;
+  --rs-on-button: #141312;
+  --rs-focus: #ffd166;
+  --rs-tag-bg: #2b2825;
+  --rs-tag-fg: #ddd6cb;
+  --rs-code-bg: #1e1c1a;
+  --rs-code-fg: #f3efe8;
+  --rs-quote: #ff9466;
+  /* Thai-first body: Noto Sans Thai sets Thai and Latin text. Headings use the serif stack below. */
+  --rs-font: var(--font-thai), -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", Thonburi, sans-serif;
+  --art-serif: var(--font-display), var(--font-serif-thai), "Noto Serif Thai", Georgia, serif;
+  /* Paint swatches, one per card in turn (decorative; each is 3.9:1 or more on --rs-surface). */
+  --art-paint-1: #e5533d; --art-paint-2: #2fa58f; --art-paint-3: #e2b24a; --art-paint-4: #5b6cf0;
+  --art-paint-5: #cf7442; --art-paint-6: #b06ad9; --art-paint-7: #3d9bd6; --art-paint-8: #e0648c;
+  /* A dry-brush stroke, used as a mask so it takes any colour. */
+  --art-brush: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 24' preserveAspectRatio='none'%3E%3Cpath d='M4 13C40 6 120 4 233 7c5 .3 5 5 .5 5.6C170 14 110 15 60 17.5 35 19 14 20.5 6 19.6c-5-.6-6-5.2-2-6.6z'/%3E%3Cpath d='M28 21.2c52-2.3 122-3.8 186-4.3v1.3c-64 1-134 2.6-186 4.4z'/%3E%3Cpath d='M70 3.2c40-1.4 90-1.7 140-.6v.9C160 3 110 3.3 70 4.3z'/%3E%3C/svg%3E");
+  color-scheme: dark;
+}
 
+/* The gallery wall: a soft spotlight falls from the top of the page. */
 html, body { margin: 0; background: var(--rs-bg); }
+.rs { background: radial-gradient(ellipse 80% 420px at 50% -60px, rgb(255 240 220 / 7%), transparent 75%) no-repeat, var(--rs-bg); }
 
-/* Site-local layout (the shell files stay byte-for-byte copies; see READER.md). */
+/* Large serif headings. DM Serif Display has one weight, so the browser never fakes a bold; Thai uses Noto Serif Thai. */
+.rs-brand, .rs-head h1, .rs-article-head h1, .rs-section-head h2, .rs-entry h2, .rs-entry h3, .rs-prose :where(h1, h2, h3, h4), .rs-empty :where(h2, strong) {
+  font-family: var(--art-serif); font-synthesis: none;
+}
+.rs-brand { font-size: 20px; font-weight: 400; letter-spacing: .01em; }
+.rs-brand small { font-family: var(--rs-font); }
+.rs-head h1, .rs-article-head h1 { font-size: clamp(38px, 6.2vw, 68px); font-weight: 600; letter-spacing: -.01em; line-height: 1.08; }
+.rs-article-head h1 { font-size: clamp(34px, 4.6vw, 52px); }
+.rs-head h1:lang(th), .rs-article-head h1:lang(th) { line-height: 1.3; letter-spacing: 0; }
+.rs-section-head h2 { font-size: clamp(26px, 3.2vw, 32px); font-weight: 600; }
+.rs-entry h2, .rs-entry h3 { font-size: 22px; font-weight: 600; }
+.rs-eyebrow { color: var(--rs-accent); letter-spacing: .02em; }
 
-/* Home hero: the intro on the left, the newest post as a card on the right from 1024px. */
-.art-hero { display: grid; gap: 32px; align-items: center; }
-.art-featured { padding: 24px; background: var(--rs-surface); border: 1px solid var(--rs-line); border-radius: 18px; }
-.art-featured h2 { font-size: 22px; }
+/* Signature: a brush-stroke underline under the page title and the section headings. */
+.rs-head h1::after, .rs-article-head h1::after, .rs-section-head h2::after {
+  content: ""; display: block; width: min(280px, 72%); height: 20px; margin-top: 12px;
+  background: var(--rs-accent); -webkit-mask: var(--art-brush) no-repeat center / 100% 100%; mask: var(--art-brush) no-repeat center / 100% 100%;
+}
+.rs-section-head h2::after { width: 132px; height: 13px; margin-top: 6px; background: var(--art-paint-3); }
+
+/* Rows: a painted stroke down the left edge, its own colour per post. */
+.rs-list { --art-paint: var(--art-paint-1); }
+.rs-list > li:nth-child(8n + 2) { --art-paint: var(--art-paint-2); }
+.rs-list > li:nth-child(8n + 3) { --art-paint: var(--art-paint-3); }
+.rs-list > li:nth-child(8n + 4) { --art-paint: var(--art-paint-4); }
+.rs-list > li:nth-child(8n + 5) { --art-paint: var(--art-paint-5); }
+.rs-list > li:nth-child(8n + 6) { --art-paint: var(--art-paint-6); }
+.rs-list > li:nth-child(8n + 7) { --art-paint: var(--art-paint-7); }
+.rs-list > li:nth-child(8n + 8) { --art-paint: var(--art-paint-8); }
+.rs-list:not([data-layout="cards"]) .rs-entry { padding-left: 26px; }
+.rs-list:not([data-layout="cards"]) .rs-entry::before {
+  content: ""; position: absolute; left: 0; top: 22px; bottom: 22px; width: 8px; border-radius: 6px 2px 7px 3px; background: var(--art-paint);
+}
+
+/* Cards: flat canvases on the wall (no hairline border, no soft shadow) with a paint swatch dabbed on top. */
+.rs-list[data-layout="cards"] .rs-entry { padding: 36px 22px 22px; border: 0; border-radius: 4px; }
+.rs-list[data-layout="cards"] .rs-entry::before {
+  content: ""; position: absolute; top: 16px; left: 22px; width: 56px; height: 10px; border-radius: 9px 3px 8px 2px; background: var(--art-paint);
+}
+/* A field with no articles yet shows only the outline of its swatch. */
+.rs-list[data-layout="cards"] .art-field[data-empty]::before { background: transparent; box-shadow: inset 0 0 0 2px var(--art-paint); }
+.rs-list[data-layout="cards"] .rs-entry:hover { background: #262320; }
+
+/* Home hero: the intro on the left, the newest post as a framed canvas on the right from 1024px. */
+.art-hero { display: grid; gap: 40px; align-items: center; }
+.art-featured { position: relative; margin: 10px; padding: 40px 28px 28px; background: var(--rs-surface); border-radius: 2px; box-shadow: 0 0 0 10px #0b0a0a, 0 0 0 11px #57504a; }
+.art-featured::before { content: ""; position: absolute; top: 20px; left: 28px; width: 72px; height: 12px; border-radius: 10px 3px 9px 2px; background: var(--art-paint-1); }
+.art-featured h2 { font-family: var(--art-serif); font-synthesis: none; font-size: 28px; font-weight: 600; }
 @media (min-width: 1024px) {
-  .art-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 380px); gap: 48px; }
+  .art-hero { grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: 56px; }
 }
 
 /* Phones: the top links are one horizontal row that scrolls, not a menu that wraps to two lines.
@@ -22,4 +101,10 @@ html, body { margin: 0; background: var(--rs-bg); }
   .rs-top .rs-nav { width: 100%; }
   .rs-top .rs-nav ul { flex-wrap: nowrap; overflow-x: auto; padding: 6px; margin: -6px; scrollbar-width: thin; }
   .rs-top .rs-nav li { flex: none; }
+  .art-featured { margin: 10px 10px 10px; padding: 36px 20px 22px; }
+}
+
+@media (forced-colors: active) {
+  .rs-head h1::after, .rs-article-head h1::after, .rs-section-head h2::after, .rs-entry::before, .art-featured::before { display: none; }
+  .art-featured { border: 1px solid CanvasText; }
 }
