@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import {
   ArticleHeader, EmptyState, EntryList, Pager, Prose, Reader, ReaderFoot, ReaderHead, ReaderTop, TableScroll, TagFilter,
-  neighbours, type Entry, type PagerLink,
+  formatDate, neighbours, type Entry, type PagerLink,
 } from "@/components/reader-shell";
 import type { Post } from "@/lib/mdx";
 import type { Subject } from "@/lib/subjects";
@@ -45,35 +45,80 @@ export const mdxComponents = {
 export const readTime = (value: string) => value.replace(/^(\d+)\s*min$/, "อ่าน $1 นาที");
 
 export const postEntry = (post: Post, tag = ""): Entry => ({ href: `/posts/${post.slug}/${tag ? `?${new URLSearchParams({ tag })}` : ""}`, title: post.title, summary: post.summary, date: post.date, meta: [readTime(post.readTime)], tags: post.tags });
-export const subjectEntry = (subject: Subject): Entry => ({ href: `/arts/${subject.id}/`, title: subject.title, summary: subject.definition });
+/** A field's articles: the posts tagged with its name (case-insensitive), e.g. the tag "Illustration" for the field Illustration. */
+export const postsInField = (posts: Post[], subject: Subject) => posts.filter((post) => post.tags.some((tag) => tag.trim().toLowerCase() === subject.title.toLowerCase()));
 
 const postsHref = (tag = "") => (tag ? `/posts/?${new URLSearchParams({ tag })}` : "/posts/");
 
+/**
+ * Field cards with their article count. A field with no articles is not a link (its page has no articles to
+ * show yet), and says so: "ยังไม่มีบทความ".
+ */
+export function FieldCards({ posts, subjects, headingLevel = 2 }: { posts: Post[]; subjects: Subject[]; headingLevel?: 2 | 3 }) {
+  const Heading = headingLevel === 3 ? "h3" : "h2";
+  return (
+    <ul className="rs-list" role="list" data-layout="cards">
+      {subjects.map((subject) => {
+        const count = postsInField(posts, subject).length;
+        return (
+          <li key={subject.id}>
+            <article className="rs-entry art-field" data-empty={count === 0 ? "true" : undefined}>
+              <Heading>{count > 0 ? <a className="rs-entry-link" href={`/arts/${subject.id}/`}>{subject.title}</a> : subject.title}</Heading>
+              <p className="rs-entry-meta">{count > 0 ? `${count} บทความ` : "ยังไม่มีบทความ"}</p>
+              <p className="rs-entry-summary">{subject.definition}</p>
+            </article>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
+/** The newest post, large, beside the home hero (desktop) so the first screen is not empty. */
+function FeaturedPost({ post }: { post: Post }) {
+  return (
+    <article className="rs-entry art-featured" aria-labelledby="featured-title">
+      <h2 id="featured-title"><a className="rs-entry-link" href={postEntry(post).href}>{post.title}</a></h2>
+      <p className="rs-entry-meta"><time dateTime={post.date}>{formatDate(post.date)}</time> · {readTime(post.readTime)}</p>
+      <p className="rs-entry-summary">{post.summary}</p>
+    </article>
+  );
+}
+
 export function HomeView({ posts, subjects }: { posts: Post[]; subjects: Subject[] }) {
+  // posts are newest first: the first one is featured in the hero, the next three are listed below it.
+  const [featured, ...others] = posts;
+  const recent = others.slice(0, 3);
   return (
     <ArtFrame current="home">
-      <ReaderHead
-        eyebrow="สมุดโน้ตศิลปะและงานสร้างสรรค์"
-        title="ดัชนีความรู้เรื่องศิลปะและการลงมือทำ"
-        lede="คำจำกัดความ เทคนิค และโน้ตสั้น ๆ สำหรับคนที่อยากมองให้ละเอียดขึ้นและสร้างงานอย่างตั้งใจ"
-      >
-        {posts.length > 0 ? <Link className="rs-button" href="/posts/">อ่านบทความทั้งหมด ({posts.length})</Link> : null}
-        <Link className="rs-plain" href="/categories/">ดูสาขาศิลปะ</Link>
-      </ReaderHead>
-      <section aria-labelledby="latest">
-        <div className="rs-section-head"><h2 id="latest">บทความล่าสุด</h2>{posts.length > 3 ? <Link href="/posts/">ทั้งหมด</Link> : null}</div>
-        {posts.length === 0 ? (
+      <div className="art-hero">
+        <ReaderHead
+          eyebrow="สมุดโน้ตศิลปะและงานสร้างสรรค์"
+          title="ดัชนีความรู้เรื่องศิลปะและการลงมือทำ"
+          lede="คำจำกัดความ เทคนิค และโน้ตสั้น ๆ สำหรับคนที่อยากมองให้ละเอียดขึ้นและสร้างงานอย่างตั้งใจ"
+        >
+          {posts.length > 0 ? <Link className="rs-button" href="/posts/">อ่านบทความทั้งหมด ({posts.length})</Link> : null}
+          <Link className="rs-plain" href="/categories/">ดูสาขาศิลปะ</Link>
+        </ReaderHead>
+        {featured ? <FeaturedPost post={featured} /> : null}
+      </div>
+      {posts.length === 0 ? (
+        <section aria-labelledby="latest">
+          <div className="rs-section-head"><h2 id="latest">บทความล่าสุด</h2></div>
           <EmptyState headingLevel={3} title="ยังไม่มีบทความ">บทความใหม่จะแสดงที่นี่เมื่อเผยแพร่</EmptyState>
-        ) : (
-          <EntryList headingLevel={3} entries={posts.slice(0, 3).map((post) => postEntry(post))} />
-        )}
-      </section>
+        </section>
+      ) : recent.length > 0 ? (
+        <section aria-labelledby="latest">
+          <div className="rs-section-head"><h2 id="latest">บทความล่าสุดอื่น ๆ</h2>{posts.length > 4 ? <Link href="/posts/">ทั้งหมด</Link> : null}</div>
+          <EntryList headingLevel={3} entries={recent.map((post) => postEntry(post))} />
+        </section>
+      ) : null}
       <section aria-labelledby="subjects">
         <div className="rs-section-head"><h2 id="subjects">สาขาศิลปะ</h2><Link href="/categories/">ทั้งหมด</Link></div>
         {subjects.length === 0 ? (
           <EmptyState headingLevel={3} title="ยังไม่มีหน้าสาขา" />
         ) : (
-          <EntryList headingLevel={3} layout="cards" entries={subjects.map(subjectEntry)} />
+          <FieldCards posts={posts} subjects={subjects} headingLevel={3} />
         )}
       </section>
     </ArtFrame>
@@ -123,7 +168,7 @@ export function PostView({ post, posts, tag = "", children }: { post: Post; post
   );
 }
 
-export function SubjectsView({ subjects }: { subjects: Subject[] }) {
+export function SubjectsView({ subjects, posts = [] }: { subjects: Subject[]; posts?: Post[] }) {
   return (
     <ArtFrame current="subjects">
       <ReaderHead title="สาขาศิลปะและงานสร้างสรรค์" lede="แต่ละสาขามีคำจำกัดความ ประเภท เทคนิค และเครื่องมือที่ควรรู้" />
@@ -132,7 +177,7 @@ export function SubjectsView({ subjects }: { subjects: Subject[] }) {
       ) : (
         <>
           <p className="rs-count" role="status">{subjects.length} สาขา</p>
-          <EntryList layout="cards" entries={subjects.map(subjectEntry)} />
+          <FieldCards posts={posts} subjects={subjects} />
         </>
       )}
     </ArtFrame>
