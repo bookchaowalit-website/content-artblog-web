@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
-import { Geist, IBM_Plex_Sans_Thai } from "next/font/google";
+import { Geist, Noto_Sans_Thai } from "next/font/google";
 import { SITE } from "@/components/art-views";
 import { SOCIAL_CARD } from "@/lib/share";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
-// Geist has no Thai glyphs; globals.css puts this Thai face right after it in the shell's font stack.
-const thai = IBM_Plex_Sans_Thai({ variable: "--font-thai", subsets: ["thai"], weight: ["400", "500", "600", "700"] });
+// Thai face for the shell: the font stacks put --font-thai first, so Thai glyphs never fall back to a system font.
+const thai = Noto_Sans_Thai({ variable: "--font-thai", subsets: ["thai", "latin"], display: "swap" });
 
 const title = "Creative Arts Knowledge — สมุดโน้ตศิลปะ";
 const description = "คำจำกัดความ เทคนิค และโน้ตสั้น ๆ เรื่องศิลปะ การออกแบบ และการถ่ายภาพ";

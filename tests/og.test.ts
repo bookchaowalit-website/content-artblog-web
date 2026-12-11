@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { metadata } from "@/app/layout";
 import { OG_IMAGE, shareMetadata } from "@/lib/share";
 
-vi.mock("next/font/google", () => ({ Geist: () => ({ variable: "font" }), IBM_Plex_Sans_Thai: () => ({ variable: "font" }) }));
+vi.mock("next/font/google", () => ({ Geist: () => ({ variable: "font" }), Noto_Sans_Thai: () => ({ variable: "font" }) }));
 
 describe("social card", () => {
   it("puts the 1200x630 card on the root metadata", () => {

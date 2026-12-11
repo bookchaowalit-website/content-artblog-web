@@ -2,6 +2,6 @@
 @import "./reader-shell.css";
 
 /* Thai-first site: the loaded Thai face follows Geist (which has no Thai glyphs) in the shell's font stack. */
-:root { --rs-font: var(--font-geist-sans, -apple-system), var(--font-thai, "Noto Sans Thai"), -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", Thonburi, sans-serif; }
+:root { --rs-font: var(--font-thai), var(--font-geist-sans, -apple-system), -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", Thonburi, sans-serif; }
 
 html, body { margin: 0; background: var(--rs-bg); }
