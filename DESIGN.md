@@ -7,14 +7,18 @@ glyphs, 10–11px uppercase labels, 16px nav targets, a full-screen hero artwork
 
 ## Identity (2026-12-11): an artist's studio
 
-**In one line:** an off-black gallery wall with large serif headings, a paint swatch of its own on every post and
+**In one line:** a gallery wall (warm plaster in light mode, off-black in dark mode) with large serif headings, a paint swatch of its own on every post and
 field, and a brush stroke under the main headings.
 
 - **Fonts** (all via `next/font`): DM Serif Display for Latin headings and Noto Serif Thai (600) for Thai headings
   (`--art-serif`; `font-synthesis: none`, so the one-weight display face is never faked bold); Noto Sans Thai sets body
   text in both scripts (`--rs-font`). Geist is gone.
-- **Palette** (one gallery-wall palette in every colour scheme, `color-scheme: dark`; `app/globals.css` re-points the
-  shell's `--rs-*` tokens, the shell file stays a byte-for-byte copy). Ratios on wall `#141312` / card `#1e1c1a`:
+- **Palette** (a gallery wall in both colour schemes, following the reader's system setting; `app/globals.css`
+  re-points the shell's `--rs-*` tokens, the shell file stays a byte-for-byte copy). Light: warm plaster wall
+  `#f6f1e8` / white canvas cards `#fffdf8`: text `#1c1a18` 15.4 / 17.1; muted `#5e574e` 6.3 / 7.0; links and button
+  burnt orange `#a83a12` 5.7 / 6.3, white text on the button 6.4; tags `#4a443d` on `#e9e1d3` 7.4; focus ring
+  `#8a4b00` 6.0 / 6.7; control edges `#857c70` 3.6 / 4.0; the paints are deeper (3.8:1 or more on cards).
+  Dark: off-black wall `#141312` / card `#1e1c1a`:
   text `#f3efe8` 16.2 / 14.8; muted `#b4ada2` 8.3 / 7.6; links and button cadmium orange `#ff9466` 8.6 / 7.8, with
   `#141312` text on the button 8.6; tags `#ddd6cb` on `#2b2825` 10.2; focus ring yellow ochre `#ffd166` 12.9 / 11.8;
   control edges `#8a8378` 5.0 / 4.5. A soft spotlight at the top of the page lifts the wall to at most `#242220`

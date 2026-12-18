@@ -2,46 +2,77 @@
 @import "./reader-shell.css";
 
 /*
- * Artist's studio (2026-12-11, see DESIGN.md): an off-black gallery wall in every colour scheme, large serif
- * headings, a paint swatch of its own on each post and field, and a brush-stroke underline under the main
+ * Artist's studio (2026-12-11, see DESIGN.md): a gallery wall (warm plaster in the light scheme, off-black in the
+ * dark scheme), large serif headings, a paint swatch of its own on each post and field, and a brush-stroke underline under the main
  * headings. The Reader shell file stays a byte-for-byte copy; this file only re-points its --rs-* tokens and adds
- * site-local rules. Contrast on --rs-bg / --rs-surface (WCAG formula): --rs-fg 16.2 / 14.8, --rs-muted 8.3 / 7.6,
+ * site-local rules. Light contrast on --rs-bg / --rs-surface (WCAG formula): --rs-fg 15.4 / 17.1, --rs-muted
+ * 6.3 / 7.0, --rs-accent 5.7 / 6.3 (5.4 on a hovered card), --rs-on-button on --rs-button 6.4, --rs-tag-fg on
+ * --rs-tag-bg 7.4, focus ring 6.0 / 6.7, control edges 3.6 / 4.0, paints 3.8 or more on cards.
+ * Dark contrast on --rs-bg / --rs-surface: --rs-fg 16.2 / 14.8, --rs-muted 8.3 / 7.6,
  * --rs-accent 8.6 / 7.8, --rs-on-button on --rs-button 8.6, --rs-tag-fg on --rs-tag-bg 10.2, focus ring 12.9 / 11.8,
- * control edges (--rs-field-line) 5.0 / 4.5. Under the top spotlight the page is at most #242220: fg 13.8,
+ * control edges (--rs-field-line) 5.0 / 4.5, paints 3.9 or more on cards. Under the top spotlight the dark page is at most #242220: fg 13.8,
  * muted 7.1, accent 7.3.
  */
+/* Light scheme: the same studio on a warm plaster wall with white canvases. */
 :root {
-  --rs-bg: #141312;
-  --rs-surface: #1e1c1a;
-  --rs-fg: #f3efe8;
-  --rs-muted: #b4ada2;
-  --rs-line: #3a3631;
-  --rs-field-line: #8a8378;
-  --rs-hover: rgb(255 255 255 / 6%);
-  --rs-accent: #ff9466;
-  --rs-button: #ff9466;
-  --rs-button-hover: #ffb08c;
-  --rs-on-button: #141312;
-  --rs-focus: #ffd166;
-  --rs-tag-bg: #2b2825;
-  --rs-tag-fg: #ddd6cb;
-  --rs-code-bg: #1e1c1a;
-  --rs-code-fg: #f3efe8;
-  --rs-quote: #ff9466;
+  --rs-bg: #f6f1e8;
+  --rs-surface: #fffdf8;
+  --rs-fg: #1c1a18;
+  --rs-muted: #5e574e;
+  --rs-line: #ddd5c8;
+  --rs-field-line: #857c70;
+  --rs-hover: rgb(0 0 0 / 5%);
+  --rs-accent: #a83a12;
+  --rs-button: #a83a12;
+  --rs-button-hover: #8f300d;
+  --rs-on-button: #ffffff;
+  --rs-focus: #8a4b00;
+  --rs-tag-bg: #e9e1d3;
+  --rs-tag-fg: #4a443d;
+  --rs-code-bg: #efe8dc;
+  --rs-code-fg: #1c1a18;
+  --rs-quote: #a83a12;
+  --art-card-hover: #f1eadd;
+  --art-spot: rgb(255 255 255 / 70%);
+  --art-paint-1: #c93a25; --art-paint-2: #1f7f6d; --art-paint-3: #a87a12; --art-paint-4: #4654d6;
+  --art-paint-5: #b05a28; --art-paint-6: #9550c2; --art-paint-7: #2279b3; --art-paint-8: #c7446f;
   /* Thai-first body: Noto Sans Thai sets Thai and Latin text. Headings use the serif stack below. */
   --rs-font: var(--font-thai), -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans Thai", Thonburi, sans-serif;
   --art-serif: var(--font-display), var(--font-serif-thai), "Noto Serif Thai", Georgia, serif;
-  /* Paint swatches, one per card in turn (decorative; each is 3.9:1 or more on --rs-surface). */
-  --art-paint-1: #e5533d; --art-paint-2: #2fa58f; --art-paint-3: #e2b24a; --art-paint-4: #5b6cf0;
-  --art-paint-5: #cf7442; --art-paint-6: #b06ad9; --art-paint-7: #3d9bd6; --art-paint-8: #e0648c;
   /* A dry-brush stroke, used as a mask so it takes any colour. */
   --art-brush: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 24' preserveAspectRatio='none'%3E%3Cpath d='M4 13C40 6 120 4 233 7c5 .3 5 5 .5 5.6C170 14 110 15 60 17.5 35 19 14 20.5 6 19.6c-5-.6-6-5.2-2-6.6z'/%3E%3Cpath d='M28 21.2c52-2.3 122-3.8 186-4.3v1.3c-64 1-134 2.6-186 4.4z'/%3E%3Cpath d='M70 3.2c40-1.4 90-1.7 140-.6v.9C160 3 110 3.3 70 4.3z'/%3E%3C/svg%3E");
-  color-scheme: dark;
+  color-scheme: light dark;
+}
+/* Dark scheme: the off-black gallery wall. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --rs-bg: #141312;
+    --rs-surface: #1e1c1a;
+    --rs-fg: #f3efe8;
+    --rs-muted: #b4ada2;
+    --rs-line: #3a3631;
+    --rs-field-line: #8a8378;
+    --rs-hover: rgb(255 255 255 / 6%);
+    --rs-accent: #ff9466;
+    --rs-button: #ff9466;
+    --rs-button-hover: #ffb08c;
+    --rs-on-button: #141312;
+    --rs-focus: #ffd166;
+    --rs-tag-bg: #2b2825;
+    --rs-tag-fg: #ddd6cb;
+    --rs-code-bg: #1e1c1a;
+    --rs-code-fg: #f3efe8;
+    --rs-quote: #ff9466;
+    --art-card-hover: #262320;
+    --art-spot: rgb(255 240 220 / 7%);
+    --art-paint-1: #e5533d; --art-paint-2: #2fa58f; --art-paint-3: #e2b24a; --art-paint-4: #5b6cf0;
+    --art-paint-5: #cf7442; --art-paint-6: #b06ad9; --art-paint-7: #3d9bd6; --art-paint-8: #e0648c;
+  }
 }
 
 /* The gallery wall: a soft spotlight falls from the top of the page. */
 html, body { margin: 0; background: var(--rs-bg); }
-.rs { background: radial-gradient(ellipse 80% 420px at 50% -60px, rgb(255 240 220 / 7%), transparent 75%) no-repeat, var(--rs-bg); }
+.rs { background: radial-gradient(ellipse 80% 420px at 50% -60px, var(--art-spot), transparent 75%) no-repeat, var(--rs-bg); }
 
 /* Large serif headings. DM Serif Display has one weight, so the browser never fakes a bold; Thai uses Noto Serif Thai. */
 .rs-brand, .rs-head h1, .rs-article-head h1, .rs-section-head h2, .rs-entry h2, .rs-entry h3, .rs-prose :where(h1, h2, h3, h4), .rs-empty :where(h2, strong) {
@@ -84,7 +115,7 @@ html, body { margin: 0; background: var(--rs-bg); }
 }
 /* A field with no articles yet shows only the outline of its swatch. */
 .rs-list[data-layout="cards"] .art-field[data-empty]::before { background: transparent; box-shadow: inset 0 0 0 2px var(--art-paint); }
-.rs-list[data-layout="cards"] .rs-entry:hover { background: #262320; }
+.rs-list[data-layout="cards"] .rs-entry:hover { background: var(--art-card-hover); }
 
 /* Home hero: the intro on the left, the newest post as a framed canvas on the right from 1024px. */
 .art-hero { display: grid; gap: 40px; align-items: center; }
@@ -106,5 +137,5 @@ html, body { margin: 0; background: var(--rs-bg); }
 
 @media (forced-colors: active) {
   .rs-head h1::after, .rs-article-head h1::after, .rs-section-head h2::after, .rs-entry::before, .art-featured::before { display: none; }
-  .art-featured { border: 1px solid CanvasText; }
+  .art-featured, .rs-list[data-layout="cards"] .rs-entry { border: 1px solid CanvasText; }
 }
