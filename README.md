@@ -6,7 +6,7 @@ A Next.js blog exploring knowledge of various art styles, design techniques, and
 
 - **Next.js App Router** with TypeScript
 - **MDX** posts in `content/posts/`, compiled with `next-mdx-remote`; eight subject pages in `lib/subjects.ts`
-- **Reader shell** (see `READER.md`): Thai-first pages (`<html lang="th">`), Geist + IBM Plex Sans Thai
+- **Reader shell** (see `READER.md`): Thai-first pages (`<html lang="th">`), DM Serif Display + Noto Serif Thai headings, Noto Sans Thai body
 - **Tag chips** on `/posts/` (`?tag=`); no search UI
 - Sitemap and robots on artblog.bookchaowalit.com; `/more-projects` redirects to bookchaowalit.com
 
