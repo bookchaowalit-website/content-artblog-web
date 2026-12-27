@@ -8,7 +8,11 @@ const posts = readdirSync(dir)
   .filter((file) => file.endsWith(".mdx"))
   .map((file) => {
     const text = readFileSync(join(dir, file), "utf8");
-    const field = (name: string) => new RegExp(`^${name}: (.*)$`, "m").exec(text)![1];
+    const field = (name: string) =>
+      text
+        .split("\n")
+        .find((line) => line.startsWith(`${name}: `))!
+        .slice(name.length + 2);
     return {
       slug: file.replace(/\.mdx$/, ""),
       title: JSON.parse(field("title")) as string,
@@ -68,12 +72,8 @@ test("posts: a topic chip filters the list, the choice survives reload, and the 
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(illustration[1].title);
   await expect(page).toHaveURL(/tag=Illustration/);
   const pager = page.getByRole("navigation", { name: "บทความอื่น" });
-  await expect(
-    pager.getByRole("link", { name: new RegExp(illustration[0].title.slice(0, 20)) }),
-  ).toBeVisible();
-  await expect(
-    pager.getByRole("link", { name: new RegExp(illustration[2].title.slice(0, 20)) }),
-  ).toBeVisible();
+  await expect(pager.getByRole("link", { name: illustration[0].title.slice(0, 20) })).toBeVisible();
+  await expect(pager.getByRole("link", { name: illustration[2].title.slice(0, 20) })).toBeVisible();
   await page.getByRole("link", { name: "หัวข้อ “Illustration”" }).click();
   await expect(
     page.getByRole("status").filter({ hasText: `แสดง ${illustration.length}` }),
