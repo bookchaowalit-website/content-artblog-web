@@ -33,3 +33,6 @@ build/
 
 .env
 .vercel
+
+# browser tests
+/test-results/

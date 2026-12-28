@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getAllPosts, getPostBySlug } from '@/lib/mdx';
 
 // MCP Server implementation for Art Blog
 // This provides MCP endpoints for accessing art blog content
 
-export const runtime = 'edge';
+// Node runtime (not edge): the tools read the post files through lib/mdx.
 
 const SERVER_INFO = {
   name: 'artblog',
@@ -46,6 +47,16 @@ const TOOLS = [
     }
   }
 ];
+
+const summary = (post: { slug: string; title: string; date: string; tags: string[]; summary: string }) => ({
+  slug: post.slug, title: post.title, date: post.date, tags: post.tags, summary: post.summary,
+});
+
+const textResult = (id: unknown, value: unknown) => NextResponse.json({
+  jsonrpc: '2.0',
+  id: id,
+  result: { content: [{ type: 'text', text: JSON.stringify(value) }] }
+});
 
 // Handle GET requests - return server info
 export async function GET() {
@@ -100,53 +111,29 @@ async function handleMCPRequest(request: NextRequest) {
 
         // Handle tool calls
         switch (name) {
-          case 'get_art_posts':
-            // Implementation would fetch from your content source
-            return NextResponse.json({
-              jsonrpc: '2.0',
-              id: id,
-              result: {
-                content: [{
-                  type: 'text',
-                  text: JSON.stringify({
-                    posts: [],
-                    message: 'Art blog posts - implement content fetching logic here'
-                  })
-                }]
-              }
-            });
+          case 'get_art_posts': {
+            const tag = typeof toolArgs?.tag === 'string' ? toolArgs.tag : '';
+            const limit = Math.min(50, Math.max(1, Math.floor(Number(toolArgs?.limit ?? 10)) || 10));
+            const posts = (await getAllPosts()).filter((post) => !tag || post.tags.includes(tag)).slice(0, limit);
+            return textResult(id, { posts: posts.map(summary) });
+          }
 
-          case 'search_art_content':
-            return NextResponse.json({
-              jsonrpc: '2.0',
-              id: id,
-              result: {
-                content: [{
-                  type: 'text',
-                  text: JSON.stringify({
-                    results: [],
-                    query: toolArgs.query,
-                    message: 'Search results - implement search logic here'
-                  })
-                }]
-              }
+          case 'search_art_content': {
+            const words = String(toolArgs?.query ?? '').toLowerCase().split(/\s+/).filter(Boolean);
+            const results = words.length === 0 ? [] : (await getAllPosts()).filter((post) => {
+              const haystack = [post.title, post.summary, ...post.tags].join(' ').toLowerCase();
+              return words.every((word) => haystack.includes(word));
             });
+            return textResult(id, { query: toolArgs?.query ?? '', results: results.map(summary) });
+          }
 
-          case 'get_art_post':
-            return NextResponse.json({
-              jsonrpc: '2.0',
-              id: id,
-              result: {
-                content: [{
-                  type: 'text',
-                  text: JSON.stringify({
-                    post: null,
-                    slug: toolArgs.slug,
-                    message: 'Post details - implement post fetching logic here'
-                  })
-                }]
-              }
-            });
+          case 'get_art_post': {
+            const slug = String(toolArgs?.slug ?? '');
+            const known = (await getAllPosts()).some((post) => post.slug === slug);
+            if (!known) return NextResponse.json({ jsonrpc: '2.0', id: id, error: { code: -32602, message: `Post not found: ${slug}` } });
+            const post = await getPostBySlug(slug);
+            return textResult(id, { post: { ...summary(post), content: post.content } });
+          }
 
           default:
             return NextResponse.json({
