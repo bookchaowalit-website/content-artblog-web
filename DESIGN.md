@@ -10,7 +10,7 @@ glyphs, 10–11px uppercase labels, 16px nav targets, a full-screen hero artwork
 **In one line:** a gallery wall (warm plaster in light mode, off-black in dark mode) with large serif headings, a paint swatch of its own on every post and
 field, and a brush stroke under the main headings.
 
-- **Fonts** (all via `next/font`): DM Serif Display for Latin headings and Noto Serif Thai (600) for Thai headings
+- **Fonts** (all via `app/fonts.ts`): DM Serif Display for Latin headings and Noto Serif Thai (600) for Thai headings
   (`--art-serif`; `font-synthesis: none`, so the one-weight display face is never faked bold); Noto Sans Thai sets body
   text in both scripts (`--rs-font`). Geist is gone.
 - **Palette** (a gallery wall in both colour schemes, following the reader's system setting; `app/globals.css`
