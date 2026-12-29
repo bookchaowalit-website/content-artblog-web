@@ -9,6 +9,12 @@ const cors = [
   { key: "Access-Control-Allow-Headers", value: "Content-Type, Authorization" },
 ];
 
+// File names in public/fonts hold a content hash (app/fonts.css).
+const FONT_CACHE = {
+  source: "/fonts/:file*",
+  headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],
+};
+
 const nextConfig: NextConfig = {
   pageExtensions: ["js", "jsx", "ts", "tsx"],
   trailingSlash: true,
@@ -24,6 +30,7 @@ const nextConfig: NextConfig = {
   async headers() {
     // trailingSlash: true means requests normalize to /api/mcp/; match both so the header applies regardless.
     return [
+      FONT_CACHE,
       {
         source: "/:path*",
         headers: [
