@@ -107,7 +107,7 @@ async function handleMCPRequest(request: NextRequest) {
         });
 
       case 'tools/call':
-        const { name, arguments: toolArgs } = params;
+        const { name, arguments: toolArgs } = params ?? {};
 
         // Handle tool calls
         switch (name) {
